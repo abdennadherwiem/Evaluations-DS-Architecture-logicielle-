@@ -1,0 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" isErrorPage="true" %><!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop v4 - Erreur</title><link rel="stylesheet" href="<%= request.getContextPath() %>/assets/style.css"></head><body><%@ include file="_entete.jspf" %>
+<main><section class="detail"><h1>Erreur <%= request.getAttribute("jakarta.servlet.error.status_code") %></h1>
+<div class="error"><%= esc(request.getAttribute("jakarta.servlet.error.message")) %></div>
+<a class="button" href="<%= ctx %>/produits">Retour au catalogue</a> <a class="button" style="background:#365f87" href="<%= ctx %>/etat">État des services</a></section></main><footer>UniShop v4 — api-gateway · catalogue-service · commande-service · notification-service</footer></body></html>

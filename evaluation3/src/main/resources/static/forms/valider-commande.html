@@ -1,0 +1,51 @@
+<form role="form" name="validerCommande">
+  <h3>Validation d'une commande de montant élevé</h3>
+  <p class="text-muted">
+    Le montant dépasse le seuil de validation : la commande n'est envoyée à UniShop
+    qu'après votre accord.
+  </p>
+
+  <div class="form-group">
+    <label for="nom">Client</label>
+    <input class="form-control" id="nom" name="nom"
+           cam-variable-name="nom" cam-variable-type="String" readonly="true" />
+  </div>
+
+  <div class="form-group">
+    <label for="email">E-mail</label>
+    <input class="form-control" id="email" name="email"
+           cam-variable-name="email" cam-variable-type="String" readonly="true" />
+  </div>
+
+  <div class="form-group">
+    <label for="produitNom">Produit (lu par le service GET /api/produits/{id})</label>
+    <input class="form-control" id="produitNom" name="produitNom"
+           cam-variable-name="produitNom" cam-variable-type="String" readonly="true" />
+  </div>
+
+  <div class="form-group">
+    <label for="quantite">Quantité</label>
+    <input class="form-control" id="quantite" name="quantite"
+           cam-variable-name="quantite" cam-variable-type="Long" readonly="true" />
+  </div>
+
+  <div class="form-group">
+    <label for="montant">Montant (TND)</label>
+    <input class="form-control" id="montant" name="montant"
+           cam-variable-name="montant" cam-variable-type="Double" readonly="true" />
+  </div>
+
+  <div class="checkbox">
+    <label>
+      <input type="checkbox" id="approuvee" name="approuvee"
+             cam-variable-name="approuvee" cam-variable-type="Boolean" />
+      J'approuve cette commande
+    </label>
+  </div>
+
+  <div class="form-group">
+    <label for="commentaire">Commentaire (motif en cas de refus)</label>
+    <textarea class="form-control" id="commentaire" name="commentaire" rows="2"
+              cam-variable-name="commentaire" cam-variable-type="String"></textarea>
+  </div>
+</form>

@@ -1,0 +1,9 @@
+target/
+.outils/
+camunda-h2-database*
+*.log
+.idea/
+*.iml
+.classpath
+.project
+.settings/

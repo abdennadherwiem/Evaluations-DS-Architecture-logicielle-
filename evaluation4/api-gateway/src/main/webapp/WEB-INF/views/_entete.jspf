@@ -1,0 +1,2 @@
+<%@ page import="static tn.unishop.gateway.web.Html.*, java.util.*" %><% String ctx = request.getContextPath(); %>
+<header><a class="brand" href="<%= ctx %>/produits">UniShop <span class="badge">v4 · microservices</span></a><nav><a href="<%= ctx %>/produits">Catalogue</a><a href="<%= ctx %>/etat">État des services</a><a href="<%= ctx %>/api/health">API REST</a></nav></header>

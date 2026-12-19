@@ -1,0 +1,32 @@
+<form role="form" name="demarrerCommande">
+  <h3>Nouvelle commande UniShop</h3>
+  <p class="text-muted">Le processus va appeler les services REST de UniShop (UniShopV2) pour traiter cette commande.</p>
+
+  <div class="form-group">
+    <label for="nom">Nom du client</label>
+    <input class="form-control" id="nom" name="nom"
+           cam-variable-name="nom" cam-variable-type="String"
+           required />
+  </div>
+
+  <div class="form-group">
+    <label for="email">E-mail</label>
+    <input class="form-control" id="email" name="email" type="email"
+           cam-variable-name="email" cam-variable-type="String"
+           required />
+  </div>
+
+  <div class="form-group">
+    <label for="produitId">Identifiant du produit (1 à 4 dans les données de démonstration)</label>
+    <input class="form-control" id="produitId" name="produitId" type="number" min="1"
+           cam-variable-name="produitId" cam-variable-type="Long"
+           required />
+  </div>
+
+  <div class="form-group">
+    <label for="quantite">Quantité</label>
+    <input class="form-control" id="quantite" name="quantite" type="number" min="1"
+           cam-variable-name="quantite" cam-variable-type="Long"
+           required />
+  </div>
+</form>

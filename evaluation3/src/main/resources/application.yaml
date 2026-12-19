@@ -1,0 +1,42 @@
+# =============================================================================
+#  UniShop - Évaluation 3 : orchestrateur BPMN (Camunda 7 embarqué dans Spring Boot)
+# =============================================================================
+
+server:
+  port: 8080            # Camunda : http://localhost:8080  (UniShopV2 reste sur Tomcat : 8586)
+
+spring:
+  application:
+    name: unishop-orchestration
+  # Base du MOTEUR de processus (pas celle de UniShop) : H2 fichier, comme dans le support DZone.
+  datasource:
+    url: jdbc:h2:file:./camunda-h2-database
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true     # http://localhost:8080/h2-console  (tables ACT_RE_*, ACT_RU_*, ACT_HI_*)
+
+camunda:
+  bpm:
+    admin-user:         # utilisateur administrateur des webapps (comme le TP2 : demo/demo)
+      id: demo
+      password: demo
+      first-name: Demo
+    filter:
+      create: Toutes les tâches   # filtre par défaut dans la Tasklist
+    history-level: full           # trace complète de chaque instance (audit dans Cockpit)
+    default-serialization-format: application/json
+
+# -----------------------------------------------------------------------------
+#  Services REST de UniShop (évaluation 2), consommés par le processus
+# -----------------------------------------------------------------------------
+unishop:
+  api:
+    url: http://localhost:8586/UniShopV2/api   # remplacez 8586 par le port de votre Tomcat
+    seuil-validation: 500                      # TND : au-delà, un gestionnaire doit valider
+    timeout-secondes: 10
+
+logging:
+  level:
+    tn.unishop.orchestration: INFO

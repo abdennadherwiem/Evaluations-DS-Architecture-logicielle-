@@ -1,0 +1,632 @@
+{
+  "info": {
+    "_postman_id": "00000000-0000-0000-0000-000000000004",
+    "name": "UniShop v4 - Microservices",
+    "description": "Tests de l'architecture microservices UniShop (Évaluation 4). Prérequis : les 4 WAR déployés sur Tomcat (port 8586) et les bases catalogue_db / commande_db créées. Runner > Run collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Santé des microservices",
+      "description": "",
+      "item": [
+        {
+          "name": "Passerelle : état agrégé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Les 3 services sont UP\", () => { [\"catalogue-service\",\"commande-service\",\"notification-service\"].forEach(s => pm.expect(j.services[s].status).to.eql(\"UP\")); });",
+                  "pm.test(\"Table de routage publiée\", () => pm.expect(Object.keys(j.routes)).to.include(\"/api/commandes/**\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/health",
+            "description": ""
+          }
+        },
+        {
+          "name": "catalogue-service (direct)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"En-tête X-Service\", () => pm.expect(pm.response.headers.get(\"X-Service\")).to.eql(\"catalogue-service\"));",
+                  "pm.test(\"Base catalogue_db OK\", () => pm.expect(pm.response.json().base).to.include(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{host}}/catalogue-service/api/health",
+            "description": ""
+          }
+        },
+        {
+          "name": "commande-service (direct) + dépendances",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().dependances;",
+                  "pm.test(\"Dépendances UP\", () => { pm.expect(d[\"catalogue-service\"]).to.eql(\"UP\"); pm.expect(d[\"notification-service\"]).to.eql(\"UP\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{host}}/commande-service/api/health",
+            "description": ""
+          }
+        },
+        {
+          "name": "notification-service (direct)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Canal de notification\", () => pm.expect([\"JOURNAL\",\"EMAIL\"]).to.include(pm.response.json().canal));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{host}}/notification-service/api/health",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catalogue (via la passerelle)",
+      "description": "",
+      "item": [
+        {
+          "name": "Lister les produits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Routé vers catalogue-service\", () => pm.expect(pm.response.headers.get(\"X-Routed-To\")).to.eql(\"catalogue-service\"));",
+                  "pm.test(\"Au moins 4 produits\", () => pm.expect(pm.response.json().length).to.be.at.least(4));",
+                  "pm.test(\"Identifiant de corrélation\", () => pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/produits",
+            "description": ""
+          }
+        },
+        {
+          "name": "Rechercher (accessoires)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Que des accessoires\", () => pm.response.json().forEach(p => pm.expect(p.categorie).to.eql(\"Accessoires\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/produits?q=accessoires",
+            "description": ""
+          }
+        },
+        {
+          "name": "Détail produit 2 (stock avant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Souris sans fil\", () => pm.expect(p.nom).to.eql(\"Souris sans fil\"));",
+                  "pm.collectionVariables.set(\"stockAvant\", p.stock);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/produits/2",
+            "description": ""
+          }
+        },
+        {
+          "name": "Catégories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contient Audio\", () => pm.expect(pm.response.json()).to.include(\"Audio\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/categories",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Commandes : échanges entre services",
+      "description": "",
+      "item": [
+        {
+          "name": "Passer une commande (1 produit)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Location réécrite par la passerelle\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(/^\\/unishop-v4\\/api\\/commandes\\/\\d+$/));",
+                  "pm.test(\"Total = 3 x 49.90\", () => pm.expect(r.commande.montantTotal).to.eql(149.70));",
+                  "pm.test(\"Réservation confirmée par catalogue-service\", () => pm.expect(r.reservation.statut).to.eql(\"CONFIRMEE\"));",
+                  "pm.test(\"Notification envoyée par notification-service\", () => pm.expect(r.notification.envoyee).to.be.true);",
+                  "pm.collectionVariables.set(\"commandeId\", r.commande.id);",
+                  "pm.collectionVariables.set(\"reservationId\", r.reservation.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/commandes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Amina Ben Ali\",\n  \"email\": \"amina@exemple.tn\",\n  \"produitId\": 2,\n  \"quantite\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Stock décrémenté par catalogue-service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stock = avant - 3\", () => pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get(\"stockAvant\")) - 3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/produits/2",
+            "description": ""
+          }
+        },
+        {
+          "name": "Réservation de stock (interface interne, en direct)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Statut CONFIRMEE\", () => pm.expect(r.statut).to.eql(\"CONFIRMEE\"));",
+                  "pm.test(\"Liée à la commande\", () => pm.expect(r.commandeId).to.eql(Number(pm.collectionVariables.get(\"commandeId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{host}}/catalogue-service/api/reservations/{{reservationId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Passer une commande (plusieurs produits)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json().commande;",
+                  "pm.test(\"2 lignes\", () => pm.expect(c.lignes.length).to.eql(2));",
+                  "pm.test(\"Total = 1899 + 2 x 69\", () => pm.expect(c.montantTotal).to.eql(2037));",
+                  "pm.test(\"Nom du produit copié dans commande_db\", () => pm.expect(c.lignes.map(l => l.produitNom)).to.include(\"Clavier USB\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/commandes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Karim Trabelsi\",\n  \"email\": \"karim@exemple.tn\",\n  \"lignes\": [\n    {\n      \"produitId\": 1,\n      \"quantite\": 1\n    },\n    {\n      \"produitId\": 3,\n      \"quantite\": 2\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Notifications reçues",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const n = pm.response.json();",
+                  "pm.test(\"Routé vers notification-service\", () => pm.expect(pm.response.headers.get(\"X-Routed-To\")).to.eql(\"notification-service\"));",
+                  "pm.test(\"La commande a été notifiée\", () => pm.expect(n.map(x => x.commandeId)).to.include(Number(pm.collectionVariables.get(\"commandeId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/notifications",
+            "description": ""
+          }
+        },
+        {
+          "name": "Détail de la commande créée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test(\"Client Amina\", () => pm.expect(c.client.nom).to.eql(\"Amina Ben Ali\"));",
+                  "pm.test(\"Référence de la réservation\", () => pm.expect(c.reservationId).to.eql(Number(pm.collectionVariables.get(\"reservationId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/commandes/{{commandeId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "Commandes d'un client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Que Karim\", () => pm.response.json().forEach(c => pm.expect(c.client.email).to.eql(\"karim@exemple.tn\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/commandes?email=karim@exemple.tn",
+            "description": ""
+          }
+        },
+        {
+          "name": "Lister les commandes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Au moins 2 commandes\", () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/commandes",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Cas d'erreur",
+      "description": "",
+      "item": [
+        {
+          "name": "Produit inexistant → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/produits/999",
+            "description": ""
+          }
+        },
+        {
+          "name": "Données invalides → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"3 erreurs détaillées\", () => pm.expect(pm.response.json().details.length).to.be.at.least(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/commandes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\",\n  \"email\": \"pas-un-email\",\n  \"produitId\": 2,\n  \"quantite\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Stock insuffisant → 409 (propagé du catalogue)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message du catalogue relayé\", () => pm.expect(pm.response.json().erreur).to.include(\"Stock insuffisant\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/commandes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Sofia\",\n  \"email\": \"sofia@exemple.tn\",\n  \"produitId\": 1,\n  \"quantite\": 99\n}"
+            }
+          }
+        },
+        {
+          "name": "Produit commandé inconnu → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/commandes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Sofia\",\n  \"email\": \"sofia@exemple.tn\",\n  \"produitId\": 999,\n  \"quantite\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "JSON mal formé → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/commandes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": "
+            }
+          }
+        },
+        {
+          "name": "Méthode non autorisée → 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"En-tête Allow\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/produits/1",
+            "description": ""
+          }
+        },
+        {
+          "name": "Interface interne non publiée → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/reservations/1",
+            "description": ""
+          }
+        },
+        {
+          "name": "Route inconnue → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/clients",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8586/unishop-v4"
+    },
+    {
+      "key": "host",
+      "value": "http://localhost:8586"
+    },
+    {
+      "key": "stockAvant",
+      "value": ""
+    },
+    {
+      "key": "commandeId",
+      "value": "1"
+    },
+    {
+      "key": "reservationId",
+      "value": "1"
+    }
+  ]
+}
