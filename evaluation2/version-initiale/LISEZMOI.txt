@@ -1,0 +1,4 @@
+Copie EN LECTURE SEULE du code source de départ (UniShop de l'évaluation 1),
+gardée ici pour la comparaison avant / après dans docs/ANALYSE.md.
+Elle n'est ni compilée ni déployée par les scripts de l'évaluation 2.
+Original : C:\Users\MSI\Pictures\UniShop_Servlets_JSP_MySQL (non modifié).

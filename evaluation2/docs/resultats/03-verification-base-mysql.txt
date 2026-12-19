@@ -1,0 +1,42 @@
+Base unishop_db après les tests curl + Postman + formulaire (MariaDB, schéma inchangé)
+
+mysql> SELECT id, nom, stock FROM Produit;
++----+---------------------+-------+
+| id | nom                 | stock |
++----+---------------------+-------+
+|  1 | Ordinateur portable |    10 |
+|  2 | Souris sans fil     |    34 |
+|  3 | Clavier USB         |    21 |
+|  4 | Casque audio        |    17 |
++----+---------------------+-------+
+
+mysql> SELECT c.id, cl.nom, cl.email, c.date_commande, c.statut, c.montant_total FROM Commande c JOIN Client cl ON cl.id = c.client_id;
++----+----------------+------------------+---------------------+------------+---------------+
+| id | nom            | email            | date_commande       | statut     | montant_total |
++----+----------------+------------------+---------------------+------------+---------------+
+|  1 | Amina Ben Ali  | amina@exemple.tn | 2026-12-15 01:24:53 | EN_ATTENTE |        149.70 |
+|  2 | Karim Trabelsi | karim@exemple.tn | 2026-12-15 01:24:53 | EN_ATTENTE |       2037.00 |
+|  3 | Amina Ben Ali  | amina@exemple.tn | 2026-12-15 01:24:54 | EN_ATTENTE |        149.70 |
+|  4 | Karim Trabelsi | karim@exemple.tn | 2026-12-15 01:24:54 | EN_ATTENTE |       2037.00 |
+|  5 | Sofia Mansour  | sofia@exemple.tn | 2026-12-15 01:24:55 | EN_ATTENTE |        119.50 |
++----+----------------+------------------+---------------------+------------+---------------+
+
+mysql> SELECT * FROM LigneCommande;
++-------------+------------+----------+---------------+
+| commande_id | produit_id | quantite | prix_unitaire |
++-------------+------------+----------+---------------+
+|           1 |          2 |        3 |         49.90 |
+|           2 |          1 |        1 |       1899.00 |
+|           2 |          3 |        2 |         69.00 |
+|           3 |          2 |        3 |         49.90 |
+|           4 |          1 |        1 |       1899.00 |
+|           4 |          3 |        2 |         69.00 |
+|           5 |          4 |        1 |        119.50 |
++-------------+------------+----------+---------------+
+
+Journal Tomcat — échanges CommandeService → NotificationService (logs/catalina.*.log) :
+15-Dec-2026 01:24:53.476 [NOTIFICATION] Confirmation de la commande n° 1 pour Amina Ben Ali <amina@exemple.tn>, total 149.70 TND
+15-Dec-2026 01:24:53.511 [NOTIFICATION] Confirmation de la commande n° 2 pour Karim Trabelsi <karim@exemple.tn>, total 2037.00 TND
+15-Dec-2026 01:24:54.342 [NOTIFICATION] Confirmation de la commande n° 3 pour Amina Ben Ali <amina@exemple.tn>, total 149.70 TND
+15-Dec-2026 01:24:54.380 [NOTIFICATION] Confirmation de la commande n° 4 pour Karim Trabelsi <karim@exemple.tn>, total 2037.00 TND
+15-Dec-2026 01:24:55.491 [NOTIFICATION] Confirmation de la commande n° 5 pour Sofia Mansour <sofia@exemple.tn>, total 119.50 TND

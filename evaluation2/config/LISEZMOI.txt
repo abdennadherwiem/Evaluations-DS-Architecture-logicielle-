@@ -1,0 +1,9 @@
+Dossier de configuration locale (optionnel), lu par build_and_deploy.bat :
+
+  config\db.properties    -> connexion MySQL (sinon : celle de l'application v1 déployée,
+                             sinon : src\main\resources\db.properties = XAMPP root sans mot de passe)
+  config\mail.properties  -> identifiants SMTP (voir mail.properties.example)
+                             sinon : celui de l'application v1 déployée s'il existe,
+                             sinon : confirmations écrites dans les logs de Tomcat.
+
+Ces deux fichiers contiennent des secrets : ils ne doivent pas être partagés.

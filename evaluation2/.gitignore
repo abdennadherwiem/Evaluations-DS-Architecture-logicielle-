@@ -1,0 +1,4 @@
+target/
+config/mail.properties
+config/db.properties
+*.class

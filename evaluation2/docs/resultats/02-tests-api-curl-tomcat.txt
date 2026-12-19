@@ -1,0 +1,180 @@
+------------------------------------------------------------
+### 1. Santé de l'API
+> GET /api/health 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"status":"UP","application":"UniShop API","version":"2.0","stockage":"MYSQL","notification":"JOURNAL"}
+
+
+------------------------------------------------------------
+### 2. Catalogue complet
+> GET /api/produits 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+[{"id":4,"nom":"Casque audio","description":"Casque audio filaire avec microphone.","prix":119.50,"categorie":"Audio","stock":18,"disponible":true},{"id":3,"nom":"Clavier USB","description":"Clavier USB AZERTY.","prix":69.00,"categorie":"Accessoires","stock":25,"disponible":true},{"id":1,"nom":"Ordinateur portable","description":"Ordinateur portable pour les Ã©tudes et le dÃ©veloppement.","prix":1899.00,"categorie":"Informatique","stock":12,"disponible":true},{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec rÃ©cepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40,"disponible":true}]
+
+
+------------------------------------------------------------
+### 3. Recherche (nom ou catégorie)
+> GET /api/produits?q=accessoires 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+[{"id":3,"nom":"Clavier USB","description":"Clavier USB AZERTY.","prix":69.00,"categorie":"Accessoires","stock":25,"disponible":true},{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec rÃ©cepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40,"disponible":true}]
+
+
+------------------------------------------------------------
+### 4. Détail d'un produit
+> GET /api/produits/2 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec rÃ©cepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40,"disponible":true}
+
+
+------------------------------------------------------------
+### 5. Catégories
+> GET /api/categories 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+["Accessoires","Audio","Informatique"]
+
+
+------------------------------------------------------------
+### 6. Commande d'un produit
+> POST /api/commandes  (corps : commande-simple.json)
+> {"nom":"Amina Ben Ali","email":"amina@exemple.tn","produitId":2,"quantite":3}
+HTTP/1.1 201 
+Location: /UniShopV2/api/commandes/1
+Content-Type: application/json;charset=UTF-8
+
+{"commande":{"id":1,"client":{"id":1,"nom":"Amina Ben Ali","email":"amina@exemple.tn"},"dateCommande":"2026-12-15T01:24:53","statut":"EN_ATTENTE","montantTotal":149.70,"lignes":[{"produitId":2,"produitNom":"Souris sans fil","quantite":3,"prixUnitaire":49.90,"sousTotal":149.70}]},"notification":{"envoyee":true,"message":"Confirmation envoyée (JOURNAL)"}}
+
+
+------------------------------------------------------------
+### 7. Commande de plusieurs produits
+> POST /api/commandes  (corps : commande-multi.json)
+> {"nom":"Karim Trabelsi","email":"karim@exemple.tn","lignes":[{"produitId":1,"quantite":1},{"produitId":3,"quantite":2}]}
+HTTP/1.1 201 
+Location: /UniShopV2/api/commandes/2
+Content-Type: application/json;charset=UTF-8
+
+{"commande":{"id":2,"client":{"id":2,"nom":"Karim Trabelsi","email":"karim@exemple.tn"},"dateCommande":"2026-12-15T01:24:53","statut":"EN_ATTENTE","montantTotal":2037.00,"lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":1,"prixUnitaire":1899.00,"sousTotal":1899.00},{"produitId":3,"produitNom":"Clavier USB","quantite":2,"prixUnitaire":69.00,"sousTotal":138.00}]},"notification":{"envoyee":true,"message":"Confirmation envoyée (JOURNAL)"}}
+
+
+------------------------------------------------------------
+### 8. Stock après commande (2 : -3)
+> GET /api/produits/2 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec rÃ©cepteur USB.","prix":49.90,"categorie":"Accessoires","stock":37,"disponible":true}
+
+
+------------------------------------------------------------
+### 9. Liste des commandes
+> GET /api/commandes 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+[{"id":1,"client":{"id":1,"nom":"Amina Ben Ali","email":"amina@exemple.tn"},"dateCommande":"2026-12-15T01:24:53","statut":"EN_ATTENTE","montantTotal":149.70,"lignes":[{"produitId":2,"produitNom":"Souris sans fil","quantite":3,"prixUnitaire":49.90,"sousTotal":149.70}]},{"id":2,"client":{"id":2,"nom":"Karim Trabelsi","email":"karim@exemple.tn"},"dateCommande":"2026-12-15T01:24:53","statut":"EN_ATTENTE","montantTotal":2037.00,"lignes":[{"produitId":3,"produitNom":"Clavier USB","quantite":2,"prixUnitaire":69.00,"sousTotal":138.00},{"produitId":1,"produitNom":"Ordinateur portable","quantite":1,"prixUnitaire":1899.00,"sousTotal":1899.00}]}]
+
+
+------------------------------------------------------------
+### 10. Détail d'une commande
+> GET /api/commandes/1 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"id":1,"client":{"id":1,"nom":"Amina Ben Ali","email":"amina@exemple.tn"},"dateCommande":"2026-12-15T01:24:53","statut":"EN_ATTENTE","montantTotal":149.70,"lignes":[{"produitId":2,"produitNom":"Souris sans fil","quantite":3,"prixUnitaire":49.90,"sousTotal":149.70}]}
+
+
+------------------------------------------------------------
+### 11. Commandes d'un client
+> GET /api/commandes?email=karim@exemple.tn 
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+[{"id":2,"client":{"id":2,"nom":"Karim Trabelsi","email":"karim@exemple.tn"},"dateCommande":"2026-12-15T01:24:53","statut":"EN_ATTENTE","montantTotal":2037.00,"lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":1,"prixUnitaire":1899.00,"sousTotal":1899.00},{"produitId":3,"produitNom":"Clavier USB","quantite":2,"prixUnitaire":69.00,"sousTotal":138.00}]}]
+
+
+------------------------------------------------------------
+### 12. ERREUR produit inexistant
+> GET /api/produits/999 
+HTTP/1.1 404 
+Content-Type: application/json;charset=UTF-8
+
+{"status":404,"erreur":"Produit 999 introuvable"}
+
+
+------------------------------------------------------------
+### 13. ERREUR identifiant invalide
+> GET /api/produits/abc 
+HTTP/1.1 400 
+Content-Type: application/json;charset=UTF-8
+
+{"status":400,"erreur":"Requête invalide","details":["Identifiant de produit invalide : abc"]}
+
+
+------------------------------------------------------------
+### 14. ERREUR données invalides
+> POST /api/commandes  (corps : commande-invalide.json)
+> {"nom":"","email":"pas-un-email","produitId":"2","quantite":0}
+HTTP/1.1 400 
+Content-Type: application/json;charset=UTF-8
+
+{"status":400,"erreur":"Requête invalide","details":["Le champ 'produitId' doit être un nombre"]}
+
+
+------------------------------------------------------------
+### 15. ERREUR stock insuffisant
+> POST /api/commandes  (corps : commande-stock-insuffisant.json)
+> {"nom":"Sofia","email":"sofia@exemple.tn","produitId":1,"quantite":99}
+HTTP/1.1 409 
+Content-Type: application/json;charset=UTF-8
+
+{"status":409,"erreur":"Stock insuffisant pour « Ordinateur portable » : 11 disponible(s), 99 demandé(s)"}
+
+
+------------------------------------------------------------
+### 16. ERREUR produit commandé inconnu
+> POST /api/commandes  (corps : commande-produit-inexistant.json)
+> {"nom":"Sofia","email":"sofia@exemple.tn","produitId":999,"quantite":1}
+HTTP/1.1 404 
+Content-Type: application/json;charset=UTF-8
+
+{"status":404,"erreur":"Produit 999 introuvable"}
+
+
+------------------------------------------------------------
+### 17. ERREUR JSON mal formé
+> POST /api/commandes  (corps : json-mal-forme.json)
+> {"nom": 
+HTTP/1.1 400 
+Content-Type: application/json;charset=UTF-8
+
+{"status":400,"erreur":"JSON invalide","details":["Fin du JSON inattendue"]}
+
+
+------------------------------------------------------------
+### 18. ERREUR méthode non autorisée
+> DELETE /api/produits/1 
+HTTP/1.1 405 
+Allow: GET
+Content-Type: application/json;charset=UTF-8
+
+{"status":405,"erreur":"Méthode DELETE non autorisée (autorisées : GET)"}
+
+
+------------------------------------------------------------
+### 19. ERREUR route inconnue
+> GET /api/clients 
+HTTP/1.1 404 
+Content-Type: application/json;charset=UTF-8
+
+{"status":404,"erreur":"Route inconnue : /api/clients"}
+
+

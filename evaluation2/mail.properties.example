@@ -1,0 +1,4 @@
+# Copier en src/main/resources/mail.properties pour activer l'envoi d'e-mails réels.
+# Sans ce fichier, les confirmations sont écrites dans le journal de Tomcat (logs/catalina.*.log).
+UNISHOP_EMAIL=votre.adresse@gmail.com
+UNISHOP_EMAIL_PASSWORD=xxxx xxxx xxxx xxxx

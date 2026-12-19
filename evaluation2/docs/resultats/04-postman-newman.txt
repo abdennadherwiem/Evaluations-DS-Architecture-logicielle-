@@ -1,0 +1,121 @@
+newman
+
+UniShop v2 - API REST
+
+❏ 1. Catalogue
+↳ Santé de l'API
+  GET http://localhost:8586/UniShopV2/api/health [200 OK, 400B, 25ms]
+  ✓  Code HTTP 200
+  ✓  status UP
+  ✓  Stockage MySQL
+
+↳ Lister les produits
+  GET http://localhost:8586/UniShopV2/api/produits [200 OK, 921B, 7ms]
+  ✓  Code HTTP 200
+  ✓  Au moins 4 produits
+  ✓  Format produit
+
+↳ Rechercher (accessoires)
+  GET http://localhost:8586/UniShopV2/api/produits?q=accessoires [200 OK, 587B, 9ms]
+  ✓  Code HTTP 200
+  ✓  Que des accessoires
+
+↳ Détail produit 2
+  GET http://localhost:8586/UniShopV2/api/produits/2 [200 OK, 452B, 18ms]
+  ✓  Code HTTP 200
+  ✓  Souris sans fil
+
+↳ Catégories
+  GET http://localhost:8586/UniShopV2/api/categories [200 OK, 334B, 9ms]
+  ✓  Code HTTP 200
+  ✓  Contient Audio
+
+❏ 2. Commandes
+↳ Passer une commande (1 produit)
+  POST http://localhost:8586/UniShopV2/api/commandes [201 Created, 696B, 17ms]
+  ✓  Code HTTP 201
+  ✓  En-tête Location
+  ✓  Total = 3 x 49.90
+  ✓  Notification envoyée
+
+↳ Passer une commande (plusieurs produits)
+  POST http://localhost:8586/UniShopV2/api/commandes [201 Created, 801B, 25ms]
+  ✓  Code HTTP 201
+  ✓  2 lignes
+  ✓  Total = 1899 + 2 x 69
+
+↳ Vérifier le stock décrémenté
+  GET http://localhost:8586/UniShopV2/api/produits/2 [200 OK, 452B, 7ms]
+  ✓  Code HTTP 200
+  ✓  Stock = avant - 3
+
+↳ Lister les commandes
+  GET http://localhost:8586/UniShopV2/api/commandes [200 OK, 1.58kB, 10ms]
+  ✓  Code HTTP 200
+  ✓  Au moins 2 commandes
+
+↳ Détail de la commande créée
+  GET http://localhost:8586/UniShopV2/api/commandes/3 [200 OK, 564B, 9ms]
+  ✓  Code HTTP 200
+  ✓  Client Amina
+  ✓  Ligne Souris
+
+↳ Commandes d'un client
+  GET http://localhost:8586/UniShopV2/api/commandes?email=karim@exemple.tn [200 OK, 1.04kB, 8ms]
+  ✓  Code HTTP 200
+  ✓  Que Karim
+
+❏ 3. Cas d'erreur
+↳ Produit inexistant → 404
+  GET http://localhost:8586/UniShopV2/api/produits/999 [404 Not Found, 352B, 7ms]
+  ✓  Code HTTP 404
+
+↳ Identifiant invalide → 400
+  GET http://localhost:8586/UniShopV2/api/produits/abc [400 Bad Request, 371B, 5ms]
+  ✓  Code HTTP 400
+
+↳ Données invalides → 400
+  POST http://localhost:8586/UniShopV2/api/commandes [400 Bad Request, 375B, 3ms]
+  ✓  Code HTTP 400
+  ✓  Détail des erreurs
+
+↳ Stock insuffisant → 409
+  POST http://localhost:8586/UniShopV2/api/commandes [409 Conflict, 412B, 10ms]
+  ✓  Code HTTP 409
+
+↳ Produit commandé inconnu → 404
+  POST http://localhost:8586/UniShopV2/api/commandes [404 Not Found, 352B, 10ms]
+  ✓  Code HTTP 404
+
+↳ JSON mal formé → 400
+  POST http://localhost:8586/UniShopV2/api/commandes [400 Bad Request, 352B, 3ms]
+  ✓  Code HTTP 400
+
+↳ Méthode non autorisée → 405
+  DELETE http://localhost:8586/UniShopV2/api/produits/1 [405 Method Not Allowed, 400B, 4ms]
+  ✓  Code HTTP 405
+  ✓  En-tête Allow
+
+↳ Route inconnue → 404
+  GET http://localhost:8586/UniShopV2/api/clients [404 Not Found, 358B, 2ms]
+  ✓  Code HTTP 404
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              19 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              19 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               0 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              38 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 468ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 5.09kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 9ms [min: 2ms, max: 25ms, s.d.: 6ms] │
+└─────────────────────────────────────────────────────────────┘

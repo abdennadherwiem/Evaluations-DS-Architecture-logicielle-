@@ -1,0 +1,17 @@
+Pages web (JSP) servies par Tomcat — codes HTTP
+GET /                      -> 302
+GET /produits              -> 200
+GET /recherche?q=audio     -> 200
+GET /produit?id=1          -> 200
+GET /commande?id=2         -> 200
+GET /produit?id=999        -> 404
+GET /produit?id=abc        -> 400
+
+POST /commande (formulaire) :
+Commande enregistrée
+Numéro de commande : #5
+Total : 119.50 TND
+Confirmation envoyée
+
+POST /commande, stock insuffisant :
+Stock insuffisant pour « Ordinateur portable » : 10 disponible(s), 50 demandé(s)

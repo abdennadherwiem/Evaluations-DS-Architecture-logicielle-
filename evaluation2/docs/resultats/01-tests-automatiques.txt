@@ -1,0 +1,51 @@
+
+>> CatalogueServiceTest
+   [OK]    Catégories distinctes et triées
+   [OK]    Détail : produit existant, inexistant (404) et id invalide (400)
+   [OK]    Le catalogue liste les 4 produits de démonstration, triés par nom
+   [OK]    Recherche par catégorie : 'Accessoires' → 2 produits
+   [OK]    Recherche vide → tout le catalogue ; terme trop long → refusé
+   [OK]    Recherche par nom, insensible à la casse
+
+>> CommandeServiceTest
+   [OK]    Commande valide : enregistrée, total = prix x quantité, stock décrémenté
+   [OK]    Consultation : par id, par e-mail (casse ignorée), id inexistant → 404
+   [OK]    Commande multi-produits : total = somme des lignes
+   [OK]    La notification reçoit la commande enregistrée (échange service → notification)
+   [OK]    Panne de notification : la commande reste enregistrée (règle de la version initiale)
+   [OK]    Produit inexistant → RessourceIntrouvableException
+   [OK]    Stock insuffisant : refus, et RIEN n'est modifié (même les lignes valides)
+   [OK]    Validation : nom vide, e-mail invalide, quantité 0 → 3 erreurs en une fois
+   [OK]    Validation : commande vide, produit en double, quantité > 100
+
+>> JsonTest
+   [OK]    Aller-retour stringify → parse
+   [OK]    BigDecimal sérialisé sans perte : 1899.00 → 1899.00
+   [OK]    JSON mal formé → JsonException
+   [OK]    Parse un objet avec texte, nombre, booléen, null, tableau et accents
+   [OK]    Sérialise Map / List / nombres / caractères spéciaux
+
+>> ApiRouterTest
+   [OK]    POST /commandes stock insuffisant → 409 Conflict
+   [OK]    Méthode interdite → 405 + Allow ; route inconnue → 404
+   [OK]    GET /health → 200 UP
+   [OK]    POST /commandes invalide → 400 + détails ; JSON cassé → 400
+   [OK]    GET /commandes, /commandes/{id}, ?email= après création
+   [OK]    POST /commandes (format lignes) → 201, 2 lignes
+   [OK]    POST /commandes (format simple) → 201 + Location
+   [OK]    GET /produits/1 → 200 ; /produits/99 → 404 ; /produits/abc → 400
+   [OK]    GET /produits et /produits?q= → 200
+
+>> ApiHttpIntegrationTest
+   [OK]    Échanges entre composants : le POST décrémente le stock et déclenche la notification
+   [OK]    Codes d'erreur via HTTP : 400, 404, 405, 409
+   [OK]    Scénario client : catalogue → détail → commande → consultation (HTTP réel)
+
+>> JdbcRepositoryIntegrationTest
+   [OK]    MySQL : commande enregistrée (Client + Commande + LigneCommande) et stock décrémenté
+   [OK]    MySQL : lecture du catalogue et des catégories
+   [OK]    MySQL : stock insuffisant → rollback, aucun stock modifié
+
+==============================================
+ Résultat : 35 réussi(s), 0 échoué(s), 35 au total
+==============================================
